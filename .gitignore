@@ -1,0 +1,37 @@
+# ESP-IDF
+# (주의: git 은 줄 끝 주석을 지원하지 않는다. 주석은 반드시 별도 줄에)
+build/
+# sdkconfig 는 sdkconfig.defaults 에서 생성된다. 커밋하지 말 것
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+
+# PlatformIO (이전 구성 잔재)
+.pio/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 런타임 산출물
+server/data/
+jetson/snapshots/
+# 현장별 좌표라 장비마다 다르다. 샘플은 jetson/config.py 의 DEFAULT_ZONES
+jetson/zones.json
+
+# 모델 가중치 (용량 큼. 별도 배포)
+jetson/models/
+server/models/
+*.pt
+*.onnx
+build/
+sdkconfig.old
+managed_components/
+.vscode/
+build/
+sdkconfig.old
+managed_components/
+.vscode/

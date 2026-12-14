@@ -1,0 +1,67 @@
+# ============================================================================
+#  AEGIS alarm node - default sdkconfig
+#
+#  NOTE: ASCII only. kconfgen reads this file using the system codepage
+#        (cp949 on Korean Windows), so UTF-8 Korean comments crash the build
+#        with UnicodeDecodeError. Keep comments in English here.
+#        Korean documentation lives in README.md; pins/addresses live in
+#        components/aegis_config/aegis_config.h.
+#
+#  This file only seeds sdkconfig on first build. After changing it:
+#      rm sdkconfig && idf.py build
+# ============================================================================
+
+CONFIG_IDF_TARGET="esp32"
+
+# --- Flash ------------------------------------------------------------------
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+
+# --- Watchdog (safety requirement #2) ---------------------------------------
+# If the firmware hangs, panic after 8 s -> reboot -> LED/buzzer OFF on boot.
+# alarm_task runs on a 20 ms tick, so 8 s is very generous.
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=8
+CONFIG_ESP_TASK_WDT_PANIC=y
+# Do not watch the idle tasks; we register alarm_task explicitly.
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=n
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n
+
+# Interrupt watchdog: reset if a driver hogs interrupts.
+CONFIG_ESP_INT_WDT=y
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=300
+
+# Reboot on panic. A safety device must not sit there dead.
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+
+# --- Brownout ---------------------------------------------------------------
+# The moment LED and buzzer switch on together is the electrically weakest point.
+# If the rail sags, resetting (which turns the outputs off) is the safe outcome.
+CONFIG_ESP_BROWNOUT_DET=y
+CONFIG_ESP_BROWNOUT_DET_LVL_SEL_7=y
+
+# --- Ethernet ---------------------------------------------------------------
+# (A) Olimex ESP32-POE: internal EMAC (RMII), clock out on GPIO17
+CONFIG_ETH_USE_ESP32_EMAC=y
+# (B)(C) W5500 over SPI. Harmless to leave enabled on the RMII build.
+CONFIG_ETH_USE_SPI_ETHERNET=y
+CONFIG_ETH_SPI_ETHERNET_W5500=y
+
+# --- MQTT -------------------------------------------------------------------
+# Our JSON is ~300 B; 1 KB avoids any chance of fragmented delivery.
+CONFIG_MQTT_BUFFER_SIZE=1024
+CONFIG_MQTT_TASK_STACK_SIZE=6144
+# No TLS: isolated LAN, no authentication (see README security note).
+CONFIG_MQTT_TRANSPORT_SSL=n
+CONFIG_MQTT_TRANSPORT_WEBSOCKET=n
+
+# --- Logging ----------------------------------------------------------------
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# --- Console ----------------------------------------------------------------
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# --- Tasks ------------------------------------------------------------------
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=4096
+CONFIG_FREERTOS_HZ=1000
